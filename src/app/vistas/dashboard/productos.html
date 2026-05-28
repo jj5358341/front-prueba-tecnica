@@ -1,0 +1,233 @@
+<div class="container mt-4">
+
+  <div class="card shadow">
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">Productos</h4>
+    </div>
+
+    <div class="card-body">
+
+      <div class="row mb-3">
+        <div class="col-md-3">
+          <label class="form-label">Nombre</label>
+          <input type="text" class="form-control" [(ngModel)]="nombreProducto">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Clave</label>
+          <input type="text" class="form-control" [(ngModel)]="claveProducto">
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label">Precio mínimo</label>
+          <input type="number" class="form-control" [(ngModel)]="precioMin">
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label">Precio máximo</label>
+          <input type="number" class="form-control" [(ngModel)]="precioMax">
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+          <button class="btn btn-primary w-100" (click)="buscar()">
+            Buscar
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-3 d-flex gap-2">
+        <button
+          class="btn btn-primary"
+          data-bs-toggle="modal"
+          data-bs-target="#modalProducto"
+          (click)="abrirModalAgregar()">
+          Agregar producto
+        </button>
+
+        <button class="btn btn-secondary" (click)="limpiarFiltros()">
+          Limpiar filtros
+        </button>
+
+        <button class="btn btn-success" (click)="descargarReporte()">
+          Descargar Excel
+        </button>
+      </div>
+
+      <div *ngIf="mensajeExito" class="alert alert-success">
+        {{ mensajeExito }}
+      </div>
+
+      <div *ngIf="mensajeError" class="alert alert-danger">
+        {{ mensajeError }}
+      </div>
+
+      <div *ngIf="cargando" class="alert alert-info">
+        Cargando productos...
+      </div>
+
+      <div class="table-responsive" *ngIf="!cargando && productos().length > 0">
+        <table class="table table-bordered table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>Identificador</th>
+              <th>Clave</th>
+              <th>Nombre</th>
+              <th>Precio</th>
+              <th>Activo</th>
+              <th>Fecha registro</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (producto of productosPaginados(); track producto.idProducto) {
+              <tr>
+                <td>{{ producto.idProducto }}</td>
+                <td>{{ producto.identificadorNegocio }}</td>
+                <td>{{ producto.claveProducto }}</td>
+                <td>{{ producto.nombreProducto }}</td>
+                <td>{{ producto.precio | currency:'MXN':'symbol':'1.2-2' }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [ngClass]="producto.activo === 1 ? 'bg-success' : 'bg-danger'">
+                    {{ producto.activo === 1 ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+                <td>{{ producto.fechaRegistro | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+                <td>
+                  <button
+                    class="btn btn-warning btn-sm me-2"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalProducto"
+                    (click)="abrirModalEditar(producto)">
+                    Editar
+                  </button>
+
+                  <button
+                    class="btn btn-danger btn-sm"
+                    (click)="eliminarProducto(producto.idProducto)">
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <nav>
+          <ul class="pagination justify-content-center">
+
+            <li class="page-item" [class.disabled]="paginaActual === 1">
+              <button class="page-link" (click)="paginaAnterior()">
+                Anterior
+              </button>
+            </li>
+
+            @for (pagina of paginas(); track pagina) {
+              <li class="page-item" [class.active]="paginaActual === pagina">
+                <button class="page-link" (click)="cambiarPagina(pagina)">
+                  {{ pagina }}
+                </button>
+              </li>
+            }
+
+            <li class="page-item" [class.disabled]="paginaActual === totalPaginas()">
+              <button class="page-link" (click)="paginaSiguiente()">
+                Siguiente
+              </button>
+            </li>
+
+          </ul>
+        </nav>
+      </div>
+
+      <div *ngIf="!cargando && productos().length === 0" class="alert alert-warning">
+        No hay productos registrados.
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="modalProducto"
+  tabindex="-1"
+  aria-labelledby="modalProductoLabel"
+  aria-hidden="true">
+
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="modalProductoLabel">
+          {{ modoEditar ? 'Actualizar producto' : 'Agregar producto' }}
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal">
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="mb-3">
+          <label class="form-label">Clave producto</label>
+          <input
+            type="text"
+            class="form-control"
+            [(ngModel)]="productoForm.claveProducto">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Nombre producto</label>
+          <input
+            type="text"
+            class="form-control"
+            [(ngModel)]="productoForm.nombreProducto">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Precio</label>
+          <input
+            type="number"
+            class="form-control"
+            [(ngModel)]="productoForm.precio">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Activo</label>
+          <select
+            class="form-select"
+            [(ngModel)]="productoForm.activo">
+            <option [ngValue]="1">Activo</option>
+            <option [ngValue]="0">Inactivo</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-bs-dismiss="modal">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-bs-dismiss="modal"
+          (click)="guardarProducto()">
+          {{ modoEditar ? 'Actualizar' : 'Guardar' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
