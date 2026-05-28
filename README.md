@@ -1,59 +1,296 @@
-# FrontPruebaTecnica
+# 🎨 Frontend – Gestión de Productos Institucionales
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.7.
+Aplicación web desarrollada en **Angular** para la gestión de productos institucionales, consumiendo servicios REST de un backend desarrollado en **Spring Boot** con autenticación JWT.
 
-## Development server
+---
 
-To start a local development server, run:
+# 🧠 Descripción
+
+El frontend proporciona una interfaz moderna para:
+
+* Visualizar el catálogo de productos
+* Filtrar información dinámicamente
+* Crear, editar y eliminar productos
+* Autenticarse mediante JWT
+* Generar y descargar reportes en Excel
+
+La aplicación consume servicios REST expuestos por el backend.
+
+---
+
+# 🚀 Tecnologías Utilizadas
+
+* Angular
+* TypeScript
+* RxJS
+* Angular HttpClient
+* Bootstrap / CSS
+
+---
+
+# 📁 Estructura del Proyecto
+
+```bash
+src/app
+│
+├── interfaces       # Definición de modelos (Producto, Usuario, Token, etc.)
+├── servicios        # Consumo de API REST
+│   └── producto-service.ts
+├── vistas
+│   ├── dashboard    # Tabla principal de productos
+│   ├── formulario   # Alta de productos
+│   ├── editar       # Edición de productos
+│   └── login        # Autenticación
+│
+├── app.routes.ts    # Configuración de rutas
+├── app.config.ts    # Configuración principal
+```
+
+---
+
+# 🔐 Autenticación
+
+El sistema utiliza autenticación basada en JWT.
+
+## 📌 Login
+
+El usuario envía sus credenciales al backend:
+
+```ts
+validar(user: Usuario): Observable<Token> {
+  return this.http.post<Token>(
+    `http://localhost:8081/auth/login`,
+    user
+  );
+}
+```
+
+## 📌 Manejo del Token
+
+El token recibido:
+
+* Se almacena en el frontend
+* Se envía en cada petición protegida mediante el header:
+
+```http
+Authorization: Bearer <token>
+```
+
+---
+
+# 🔌 Consumo de API
+
+El servicio principal es:
+
+```ts
+ProductoService
+```
+
+## 📦 Base URL
+
+```ts
+private apiUrl = 'http://localhost:8081/productos';
+```
+
+---
+
+# 📬 Funcionalidades Consumidas
+
+## 📋 Listar productos
+
+```ts
+listarProductos(): Observable<Producto[]> {
+  return this.http.get<Producto[]>(this.apiUrl);
+}
+```
+
+---
+
+## 🔎 Filtrar productos
+
+```ts
+filtrarProductos(
+  nombreProducto?: string,
+  claveProducto?: string,
+  precioMin?: number,
+  precioMax?: number
+): Observable<Producto[]>
+```
+
+### ✔ Características
+
+* Construcción dinámica de parámetros (`HttpParams`)
+* Permite búsquedas avanzadas
+
+---
+
+## 📊 Generar reporte Excel
+
+```ts
+generarReporteExcel(...)
+```
+
+### ✔ Características
+
+* Consume endpoint `/reporte-excel`
+* Recibe archivo en Base64
+* Se reconstruye en el navegador para descarga
+
+---
+
+## ✏️ CRUD de productos
+
+```ts
+guardarProducto(producto: ProductoRequest)
+
+actualizarProducto(idProducto, producto)
+
+eliminarProducto(idProducto)
+```
+
+---
+
+# 🖥️ Funcionalidades de la Interfaz
+
+## 📋 Dashboard
+
+* Tabla de productos
+* Paginación (si aplica)
+* Botones de acción
+
+---
+
+## 🔍 Filtros
+
+Búsqueda por:
+
+* Nombre
+* Clave
+* Rango de precios
+
+---
+
+## ✏️ Formulario
+
+### Funcionalidades
+
+* Alta de productos
+* Edición de productos
+
+### Validaciones
+
+* ✔ Campos obligatorios
+* ✔ Longitud máxima
+* ✔ Precio positivo
+
+---
+
+## 🔐 Login
+
+* Autenticación contra backend
+* Obtención de token JWT
+
+---
+
+## 📥 Descarga de Excel
+
+El archivo Base64 recibido se transforma a archivo descargable:
+
+```ts
+const link = document.createElement('a');
+
+link.href =
+  'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
+  base64;
+
+link.download = 'productos.xlsx';
+
+link.click();
+```
+
+---
+
+# ⚙️ Configuración y Ejecución
+
+## 📌 1. Clonar repositorio
+
+```bash
+git clone https://github.com/jj5358341/prueba-tecnica.git
+```
+
+---
+
+## 📌 2. Instalar dependencias
+
+```bash
+npm install
+```
+
+---
+
+## 📌 3. Ejecutar aplicación
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+---
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## 📌 4. Acceder en navegador
 
 ```bash
-ng generate component component-name
+http://localhost:4200
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+---
+
+# 🔗 Requisitos
+
+* Node.js (v18 o superior)
+* Angular CLI
+
+## Instalar Angular CLI
 
 ```bash
-ng generate --help
+npm install -g @angular/cli
 ```
 
-## Building
+---
 
-To build the project run:
+# 🔄 Integración con Backend
+
+El frontend depende de que el backend esté corriendo en:
 
 ```bash
-ng build
+http://localhost:8081
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Endpoints utilizados
 
-## Running unit tests
+* `/auth/login`
+* `/productos`
+* `/productos/filtrar`
+* `/productos/reporte-excel`
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+---
 
-```bash
-ng test
-```
+# ✅ Funcionalidades Clave
 
-## Running end-to-end tests
+* ✅ Consumo de API REST
+* ✅ Autenticación JWT
+* ✅ Filtros dinámicos
+* ✅ CRUD completo de productos
+* ✅ Generación y descarga de Excel
+* ✅ Manejo de parámetros dinámicos
+* ✅ Arquitectura modular
 
-For end-to-end (e2e) testing, run:
+---
 
-```bash
-ng e2e
-```
+# 📚 Repositorio
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## GitHub
 
-## Additional Resources
+**Repositorio:** `jj5358341/prueba-tecnica`
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+> Código Java prueba técnica IMSS.
+> Contribute to `jj5358341/prueba-tecnica` development by creating an account on GitHub.
